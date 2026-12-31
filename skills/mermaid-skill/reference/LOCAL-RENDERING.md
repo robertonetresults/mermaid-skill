@@ -10,7 +10,7 @@ The first backend is an existing `mmdc` executable with a working local Chromium
 
 The default image is `minlag/mermaid-cli:latest`. Preload and approve the image outside the skill workflow. The helper never pulls it and runs it with networking disabled.
 
-Override the approved local image when required:
+Use `MERMAID_CLI_IMAGE` to select another approved local image.
 
 ```bash
 export MERMAID_CLI_IMAGE='registry.corp.example/mermaid-cli@sha256:APPROVED_DIGEST'
@@ -18,9 +18,11 @@ export MERMAID_CLI_IMAGE='registry.corp.example/mermaid-cli@sha256:APPROVED_DIGE
 
 Set `MERMAID_CONTAINER_RUNTIME=docker` or `podman` to disable automatic Docker-first detection.
 
+The helper runs the container with your user and group IDs and sets `HOME=/tmp` inside the container. This gives Chromium a writable home even when the image has no account for your user ID.
+
 ## 3. Local Kroki
 
-Mermaid requires the Kroki gateway and the Mermaid companion. The following Compose configuration binds the gateway only to loopback, prevents pulls, and places both services on an internal network:
+Mermaid requires the Kroki gateway and the Mermaid companion. This Compose configuration binds the gateway only to loopback, prevents pulls, and places both services on an internal network.
 
 ```yaml
 services:
@@ -49,6 +51,6 @@ networks:
     internal: true
 ```
 
-Preload pinned, approved images before running `docker compose up -d`. The helper accepts `KROKI_URL` only when it is an HTTP loopback URL without credentials or a path; the default is `http://127.0.0.1:8000`.
+Preload pinned, approved images before running `docker compose up -d`. The helper accepts `KROKI_URL` only over HTTP on `127.0.0.1`, `localhost`, or `[::1]`, without credentials or a path. It defaults to `http://127.0.0.1:8000`.
 
 Kroki renders Mermaid PNG and SVG. It cannot provide the PDF fallback.

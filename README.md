@@ -8,10 +8,10 @@
 
 [📖 Online Docs](https://robertonetresults.github.io/mermaid-skill/)
 
-A skill that turns natural-language requests into always-validated `.mmd` source. PNG / SVG / PDF export is opt-in and uses only local `mmdc`, a network-isolated local Mermaid CLI container, or a loopback-only Kroki container API.
+Create and edit Mermaid diagrams as version-controlled `.mmd` files. The skill validates each change locally and exports PNG, SVG, or PDF only when you request those formats.
 
 <p align="center">
-  <img src="assets/example.png" width="900" alt="Microservices architecture — generated from a single natural-language prompt">
+  <img src="assets/example.png" width="900" alt="E-commerce architecture with an API gateway, four services, and a Kafka event bus">
 </p>
 
 ## 🗺️ Origin and functional differences
@@ -26,58 +26,54 @@ This repository is a security-focused fork of the original [Agents365-ai/mermaid
 | Dependency handling | Setup may require installing `mmdc`, Chrome, or using `curl` | Never installs packages or pulls container images implicitly |
 | Documentation scope | Multilingual documentation and language-specific trigger aliases | English documentation without language-specific aliases |
 
-## ✨ Highlights
+## ✨ How it works
 
-- **17+ diagram types** — flowchart, sequence, class, ER, state, Gantt, pie, git graph, C4 context, mind map, and more, all with automatic layout (no x/y coordinates)
-- **Always validated** — every `.mmd` goes through a fix-and-revalidate loop, even when no export is requested
-- **Vision self-check + review loop** — reads the exported PNG to catch readability/layout defects auto-layout can't prevent (clipped labels, cramped density, wrong orientation), auto-fixes (≤2 rounds), then iterates with you on feedback (≤5 rounds)
-- **Enterprise-safe local backends** — local `mmdc`, then a local Mermaid CLI container, then loopback-only Kroki
-- **Opt-in export** — persistent PNG / SVG / PDF files are created only when the user explicitly names the format
-- **Text source = version-control friendly** — `.mmd` is plain text, diffs cleanly in PRs, and embeds directly in GitHub / GitLab READMEs
-- **Proactive triggering** — auto-activates when discussing architecture, API flows, or state machines
-- **No public rendering services** — diagram source and artifacts remain inside the local environment
+The agent uses its existing Mermaid knowledge to choose a diagram and write the source. The skill handles what happens next.
+
+- **Local validation.** The agent checks each `.mmd` file, fixes syntax errors, and validates again. If validation cannot finish, you keep the source and get an explanation.
+- **Optional export.** Ask for a diagram to get the source alone. Name the formats you want to save. If you ask for an image without specifying a format, the agent asks which one.
+- **PNG review.** When visual inspection is available, the agent checks requested PNGs for readability and makes up to two automatic visual corrections per request.
+- **Revisions.** Ask for as many changes as you need. Each edit triggers validation and regenerates the requested formats at the same paths.
+
+See [example requests and outputs](docs/features.md) and the [validation workflow](docs/workflow.md).
 
 ## 🖼️ Examples
 
-> [!TIP]
-> **The hero image above was generated from this single prompt:**
+To create a diagram like the one above, try this prompt.
 
+```text
+Draw an e-commerce architecture with mobile, web and admin clients calling
+an API gateway. Include user, order, product and payment services, their
+data stores, Stripe and a notification service consuming events from Kafka.
+Export it as PNG.
 ```
-Create a microservices e-commerce architecture with Mobile/Web clients,
-API Gateway, User/Order/Product/Payment services, and User DB / Order DB /
-Product DB / Redis Cache
-```
 
-### More diagram types
-
-Mermaid auto-lays-out 17+ types — each of these was generated from a one-line prompt and run through the validate → export → self-check pipeline:
+[View the Mermaid source](assets/example.mmd). Select a gallery image below to open its source. Available diagram types depend on the Mermaid version in your local renderer.
 
 <table>
   <tr>
-    <td align="center"><img src="assets/example-sequence.png" width="260" alt="OAuth login sequence diagram"><br><sub><b>Sequence</b> · auth flow</sub></td>
-    <td align="center"><img src="assets/example-class.png" width="140" alt="Blog domain class diagram"><br><sub><b>Class</b> · domain model</sub></td>
-    <td align="center"><img src="assets/example-state.png" width="150" alt="Order lifecycle state machine"><br><sub><b>State</b> · order lifecycle</sub></td>
+    <td align="center"><a href="assets/example-sequence.mmd"><img src="assets/example-sequence.png" width="260" alt="OAuth login sequence diagram"></a><br><sub><b>Sequence</b> · auth flow</sub></td>
+    <td align="center"><a href="assets/example-class.mmd"><img src="assets/example-class.png" width="140" alt="Blog domain class diagram"></a><br><sub><b>Class</b> · domain model</sub></td>
+    <td align="center"><a href="assets/example-state.mmd"><img src="assets/example-state.png" width="150" alt="Order lifecycle state machine"></a><br><sub><b>State</b> · order lifecycle</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="assets/example-er.png" width="240" alt="E-commerce ER diagram"><br><sub><b>ER</b> · e-commerce schema</sub></td>
-    <td align="center"><img src="assets/example-gantt.png" width="300" alt="Product launch Gantt chart"><br><sub><b>Gantt</b> · launch plan</sub></td>
-    <td align="center"><img src="assets/example-gitgraph.png" width="300" alt="Git branching strategy graph"><br><sub><b>Git graph</b> · branch strategy</sub></td>
+    <td align="center"><a href="assets/example-er.mmd"><img src="assets/example-er.png" width="240" alt="E-commerce ER diagram"></a><br><sub><b>ER</b> · e-commerce schema</sub></td>
+    <td align="center"><a href="assets/example-gantt.mmd"><img src="assets/example-gantt.png" width="300" alt="Product launch Gantt chart"></a><br><sub><b>Gantt</b> · launch plan</sub></td>
+    <td align="center"><a href="assets/example-gitgraph.mmd"><img src="assets/example-gitgraph.png" width="300" alt="Git branching strategy graph"></a><br><sub><b>Git graph</b> · branch strategy</sub></td>
   </tr>
 </table>
-
-Full feature matrix in [docs/features.md](docs/features.md). Source `.mmd` files for the hero, workflow, and gallery images live alongside their PNGs in [`assets/`](assets/) (`example-{sequence,class,state,er,gantt,gitgraph}.mmd`).
 
 ## 🚀 Installation
 
 ### 1. Prepare at least one local validation backend
 
-| Option | Command | When to use |
+| Option | Preparation | When to use |
 | --- | --- | --- |
 | **A — Local `mmdc`** | `mmdc --version` | First choice when already installed with working Chromium |
-| **B — Local CLI container** | Preload `minlag/mermaid-cli:latest` | Network-isolated fallback; never pulled by the skill |
-| **C — Local Kroki containers** | Gateway + Mermaid companion on loopback | Final PNG/SVG fallback; never a public API |
+| **B — Local CLI container** | Preload `minlag/mermaid-cli:latest` | Network-isolated fallback for all formats |
+| **C — Local Kroki containers** | Gateway + Mermaid companion on loopback | Final fallback for validation and PNG/SVG export |
 
-The skill probes these backends in order. It never installs packages, pulls images, or calls a hosted renderer. See [local rendering setup](skills/mermaid-skill/reference/LOCAL-RENDERING.md).
+The skill tries these backends in order. It never installs rendering packages, pulls images, or calls a hosted renderer as a fallback. See [local rendering setup](skills/mermaid-skill/reference/LOCAL-RENDERING.md).
 
 ### 2. Install globally for Codex
 
@@ -100,7 +96,7 @@ The CLI records this fork as the installation source for later updates.
 
 ### Other skills-compatible agents and project installs
 
-Run the interactive installer and choose the agents and scope you want:
+Run the interactive installer to choose your agents and installation scope.
 
 ```bash
 npx skills@latest add robertonetresults/mermaid-skill
@@ -113,81 +109,24 @@ Omit `--global` for project-level installation, or use `--agent` to target suppo
 
 ## ⚡ Quick Start
 
-After installation, just describe what you want — e.g. a JWT auth sequence:
+After installation, describe the diagram you need.
 
 ```
-Create a sequence diagram for JWT login: Client posts credentials to API
+Create a sequence diagram for JWT login. Client posts credentials to API
 Gateway, gateway calls Auth Service, Auth Service reads the User DB,
 verifies the password hash, and returns a signed JWT back through the
 gateway to the client. Show the failure path for an invalid password too.
 ```
 
-The skill writes the `.mmd` source and always validates it, fixing and re-validating syntax errors. It reports only the source unless you explicitly request PNG, SVG, or PDF.
+This produces a validated `.mmd` file. To get an image as well, add “Export it as SVG.” If you then ask “Show what happens when the user account is locked,” the agent updates both files.
 
-## 🧩 Supported Diagram Types
+## 🎯 When to use it
 
-| Type | Keyword | Use for |
-| --- | --- | --- |
-| Flowchart | `flowchart TD/LR` | processes, pipelines, decision trees |
-| Sequence | `sequenceDiagram` | API calls, auth flows, message passing |
-| Class | `classDiagram` | OOP models, domain entities, inheritance |
-| ER | `erDiagram` | database schemas, relationships |
-| State | `stateDiagram-v2` | state machines, lifecycles |
-| Gantt | `gantt` | project timelines, sprint plans |
-| Pie | `pie` | proportions, distributions |
-| Git Graph | `gitGraph` | branch strategies, GitFlow |
-| C4 Context | `C4Context` | high-level architecture |
-| Mind Map | `mindmap` | topic breakdowns, brainstorms |
-| Journey | `journey` | user journeys |
-| Use Case | `usecase-beta` | actor–system interactions (UML) |
-| Cynefin | `cynefin-beta` | sense-making / complexity domains |
-| Event Modeling | `eventmodeling` | event-driven system timelines |
-| Tree View | `treeView-beta` | file / directory hierarchies |
-| Wardley Maps | `wardley-beta` | business strategy / value chains |
-
-Per-type syntax references live in [`skills/mermaid-skill/reference/`](skills/mermaid-skill/reference/) and full feature matrix in [docs/features.md](docs/features.md).
-
-## 🔄 How it works
-
-<p align="center">
-  <img src="assets/workflow.png" width="700" alt="Validation-first workflow">
-</p>
-
-Behind the scenes: **write `.mmd` → select a permitted local backend → validate syntax → fix and re-validate on error → report the validated source, or export only explicitly requested formats → inspect requested output → report paths**. Walkthrough in [docs/workflow.md](docs/workflow.md).
-
-## 🆚 Comparison
-
-### vs Native Agent (no skill)
-
-| Feature | Native agent | mermaid-skill |
-| --- | --- | --- |
-| Writes Mermaid syntax | ✅ inline | ✅ guided by examples + reference files |
-| Validation of source | ❌ often skipped without export | ✅ always required, retries on error |
-| Self-check after export | ❌ never looks at the render | ✅ vision reads the PNG, auto-fixes layout/readability (≤2 rounds) |
-| Iterative review loop | ❌ manual re-prompt | ✅ targeted `.mmd` edits, 5-round safety valve |
-| Export to PNG / SVG / PDF | ❌ manual | ✅ only when the format is explicitly requested |
-| Local-only fallback | ❌ | ✅ network-isolated CLI container, then loopback Kroki |
-| Proactive triggering | ❌ only when explicitly asked | ✅ auto-triggers on 3+ components, API flows, state machines |
-| Diagram-type guidance | generic | ✅ 17+ type table with copy-paste templates |
-
-## 🎯 When to use (and when not to)
-
-**Good fit:**
-
-- Diagrams-as-code — define in text, get automatic layout, version-control friendly, embeds straight into Markdown / README / docs
-- Quick flowcharts, sequence, class, state, ER, gantt, and mindmaps from a text description
-- When the source should live next to your code and re-render automatically
-
-**Reach for a sibling skill instead when you need:**
-
-- **Pixel-precise placement, custom layout, branded icons, or heavy styling** → [drawio-skill](https://github.com/Agents365-ai/drawio-skill)
-- **A hand-drawn / sketchy aesthetic** → [excalidraw-skill](https://github.com/Agents365-ai/excalidraw-skill) or [tldraw-skill](https://github.com/Agents365-ai/tldraw-skill)
-- **A freeform whiteboard or freehand drawing** → [tldraw-skill](https://github.com/Agents365-ai/tldraw-skill)
-- **Strict, conventional UML notation** → [plantuml-skill](https://github.com/Agents365-ai/plantuml-skill)
+Use the skill for diagram requests and when a visual explanation would clarify a process, interaction, or architecture. Mermaid works well when you want editable source alongside your code and automatic layout.
 
 ## 🔗 Related Skills
 
-Part of the [Agents365-ai diagram-skill family](https://github.com/Agents365-ai) — pick the right tool for the job:
+For manual placement, freehand drawing, heavy branding, or strict UML notation, consider these tools from the [Agents365-ai diagram-skill family](https://github.com/Agents365-ai).
 
 | Skill | Style | Best for |
 | --- | --- | --- |

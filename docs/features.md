@@ -1,59 +1,34 @@
-# Features & Comparison
+# Example requests and outputs
 
 [← Back to README](../README.md)
 
-## Why This Skill?
+Use the skill to create, edit, validate, or export a Mermaid diagram. The agent can also use it when a visual explanation would clarify how a process or system works.
 
-| Feature | This Skill | Native Claude Code | Other Skills | MCP Server |
-| --------- | ----------- | ------------------- | -------------- | ------------ |
-| **Write Mermaid syntax** | Guided by examples | Built-in capability | Varies | Varies |
-| **Source validation** | Always required, with fix/re-validate | No validation loop | Often skipped | Varies |
-| **Export to PNG/SVG/PDF** | Explicit opt-in | Manual — user must ask | Usually one method | Often web-only |
-| **Local fallback chain** | Local CLI → local container → loopback Kroki | No fallback | Requires setup | Varies |
-| **Proactive triggering** | Auto-triggers for 3+ components | Only when explicitly asked | Manual only | Manual |
-| **End-to-end workflow** | Generate → Validate → optional export → Report | Generate only | Partial | Partial |
-| **Progressive disclosure** | Syntax in separate files | N/A | All inline | N/A |
+## What you get
 
-**Key advantages over native Claude Code:**
+| Request | Expected result |
+| --- | --- |
+| “Draw the order lifecycle in `order.mmd`.” | The agent writes and validates `order.mmd`. Only the source remains. |
+| “Validate `order.mmd`.” | The agent checks the existing file locally and reports the result. |
+| “Export the diagram as an image.” | The agent asks which format you want before exporting. |
+| “Export it as PNG and SVG.” | The agent validates the source and writes `order.png` and `order.svg`. |
+| “Add a cancellation path.” | The agent edits `order.mmd`, validates it again, and updates both requested exports at the same paths. |
 
-- **Always-valid source** — validation and error recovery run even when no image was requested
-- **No implicit export** — persistent PNG/SVG/PDF output is created only for explicitly named formats
-- **Local-only backends** — local `mmdc`, a network-isolated local CLI container, then loopback Kroki
-- **Proactive diagramming** — auto-triggers when discussing architecture, not just when you ask for a diagram
+You can ask for as many revisions as you need. For a requested PNG, the agent checks readability when vision is available and makes up to two automatic visual corrections per request. An SVG or PDF request alone creates no extra PNG.
 
-## What This Skill Can Do
+## Choosing a diagram
 
-### Diagram Types (17+)
+Describe what you want to show or name a diagram type. The agent uses its existing Mermaid knowledge, and the local renderer determines which syntax works. Browse these examples to see how the same project can be documented from different angles.
 
-| Type | Use for | Example |
-| ------ | --------- | --------- |
-| **Flowchart** | Processes, pipelines, decision trees | CI/CD pipeline, user registration flow |
-| **Sequence** | API calls, authentication flows | JWT auth, microservice communication |
-| **Class** | OOP models, data structures | Domain models, inheritance hierarchies |
-| **ER** | Database schemas | User-Order-Product relationships |
-| **State** | State machines, lifecycles | Order status, connection states |
-| **Gantt** | Project timelines | Sprint planning, release schedules |
-| **Pie** | Proportions, distributions | Market share, resource allocation |
-| **Git Graph** | Branch strategies | GitFlow, trunk-based development |
-| **C4 Context** | High-level architecture | System context, container diagrams |
-| **Mind Map** | Topic breakdowns | Feature planning, brainstorming |
-| **Use Case** | Actor–system interactions (UML) | Login flow, role permissions |
-| **Cynefin** | Sense-making / complexity domains | Incident response, strategy |
-| **Event Modeling** | Event-driven system timelines | Cart add-to-order flow |
-| **Tree View** | File / directory hierarchies | Project structure docs |
-| **Wardley Maps** | Business strategy / value chains | Build vs. buy analysis |
+- [Sequence diagram](../assets/example-sequence.mmd) for the messages exchanged during login.
+- [State diagram](../assets/example-state.mmd) for the transitions an order can take.
+- [Entity relationship diagram](../assets/example-er.mmd) for the data behind an order.
+- [Architecture overview](../assets/example.mmd) for the services and data stores involved.
 
-### Output Formats
+For precise placement, freehand drawing, heavy branding, or strict UML notation, see [other diagram tools](../README.md#-related-skills).
 
-Output formats are opt-in. Without an explicit format request, the skill returns only the validated `.mmd` source.
+## Local requirements
 
-- **PNG** — High resolution (2048px), white background, multiple themes
-- **SVG** — Scalable vector, perfect for docs
-- **PDF** — Print-ready documents
+Validation and export require a working local renderer. Kroki on loopback supports PNG and SVG. PDF requires local or containerized `mmdc`. If validation cannot finish, the agent keeps the source and reports why it remains unvalidated.
 
-### Automatic Triggering
-
-The skill activates when you:
-
-- Ask for diagrams explicitly: *"create a flowchart"*, *"draw architecture"*
-- Explain complex systems: *"how does authentication work"* (3+ components)
+See [local setup](../skills/mermaid-skill/reference/LOCAL-RENDERING.md) and [how validation works](workflow.md).
