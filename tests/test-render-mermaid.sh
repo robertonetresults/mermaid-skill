@@ -102,6 +102,7 @@ STUB
     bash "$RENDER" validate "$case_dir/diagram.mmd" >/dev/null
   assert_contains "$log" "--pull=never"
   assert_contains "$log" "--network=none"
+  assert_contains "$log" "--env HOME=/tmp"
   assert_contains "$log" "minlag/mermaid-cli:latest"
 }
 

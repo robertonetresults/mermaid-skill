@@ -63,7 +63,8 @@ run_container() {
   input_name=$(basename "$input")
   output_name=$(basename "$output")
 
-  local -a common=(run --rm --pull=never --network=none)
+  # Chromium needs a writable home even when the host UID is unknown to the image.
+  local -a common=(run --rm --pull=never --network=none --env HOME=/tmp)
   if [[ "$runtime" == docker ]]; then
     docker "${common[@]}" --user "$(id -u):$(id -g)" \
       --mount "type=bind,src=$input_dir,dst=/input,readonly" \
